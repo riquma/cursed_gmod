@@ -1,7 +1,9 @@
--- GMod: Enterprise Apocalypse Edition v13.0
+-- GMod: Enterprise Apocalypse Edition v14.0
 -- Общая конфигурация: все тайминги, шансы и лимиты живут здесь.
 
 ENTERPRISE_CONFIG = ENTERPRISE_CONFIG or {}
+
+ENTERPRISE_CONFIG.GRACE_PERIOD_SECONDS = 20
 
 ENTERPRISE_CONFIG.MAX_QUANTUM_PROP_LEAK_THRESHOLD = 600
 ENTERPRISE_CONFIG.SYNERGY_PROP_LEAK_CHANCE = 0.15
@@ -21,6 +23,24 @@ ENTERPRISE_CONFIG.FOUR_MINUTE_FINALE = 240
 ENTERPRISE_CONFIG.SCHIZO_BOT_INTERVAL = 180
 ENTERPRISE_CONFIG.SCHIZO_BOT_LIFETIME = 15
 ENTERPRISE_CONFIG.SCHIZO_BOT_SPAWN_DELAY = 0.25
+
+ENTERPRISE_CONFIG.RAGDOLL_APOCALYPSE_INTERVAL = 50
+ENTERPRISE_CONFIG.RAGDOLL_APOCALYPSE_CHANCE = 0.40
+ENTERPRISE_CONFIG.RAGDOLL_COUNT = 15
+ENTERPRISE_CONFIG.RAGDOLL_MIN_DISTANCE = 150
+ENTERPRISE_CONFIG.RAGDOLL_MAX_DISTANCE = 400
+ENTERPRISE_CONFIG.RAGDOLL_SPAWN_HEIGHT = 500
+ENTERPRISE_CONFIG.RAGDOLL_EXPLOSION_DELAY = 2.5
+ENTERPRISE_CONFIG.RAGDOLL_EXPLOSION_MAGNITUDE = 250
+ENTERPRISE_CONFIG.RAGDOLL_EXPLOSION_FORCE = 50000
+ENTERPRISE_CONFIG.RAGDOLL_CLEANUP_DELAY = 15
+ENTERPRISE_CONFIG.RAGDOLL_MODELS = {
+    "models/player/kleiner.mdl",
+    "models/player/gman_high.mdl",
+    "models/player/alyx.mdl",
+    "models/player/barney.mdl",
+    "models/Zombie/Classic.mdl"
+}
 
 ENTERPRISE_CONFIG.QMENU_TELEPORT_INTERVAL = 0.15
 ENTERPRISE_CONFIG.HUD_KILL_INTERVAL = 70
@@ -48,6 +68,11 @@ ENTERPRISE_CONFIG.FAKE_DISCONNECT_SILENCE_INTERVAL = 0.25
 ENTERPRISE_CONFIG.FAKE_DISCONNECT_SILENCE_REPETITIONS = 60
 
 ENTERPRISE_CONFIG.ENTERPRISE_MEMORY_LEAK_ITERATIONS = 1000
+
+ENTERPRISE_APOCALYPSE_ACTIVE = ENTERPRISE_APOCALYPSE_ACTIVE or false
+ENTERPRISE_APOCALYPSE_ACTIVATION_CALLBACKS = ENTERPRISE_APOCALYPSE_ACTIVATION_CALLBACKS or {}
+ENTERPRISE_APOCALYPSE_ACTIVATES_AT = ENTERPRISE_APOCALYPSE_ACTIVATES_AT or
+    (CurTime() + ENTERPRISE_CONFIG.GRACE_PERIOD_SECONDS)
 
 function EnterpriseQuantumMemoryLeakManagerFactorySingleton(callback)
     if type(callback) ~= "function" then
@@ -87,8 +112,39 @@ local function PrintEnterpriseBanner()
                   /__/ |__| \__\
 
 ]])
-    MsgC(yellow, "GMOD ENTERPRISE APOCALYPSE v13.0 INITIALIZED. GOD HELP YOUR FPS.\n")
+    MsgC(yellow, "GMOD ENTERPRISE APOCALYPSE v14.0 INITIALIZED. GOD HELP YOUR FPS.\n")
     MsgC(white, "Quantum synergy status: ", red, "UNSTABLE", yellow, " / ", white, "Corporate compliance: ", red, "NO\n\n")
 end
 
-PrintEnterpriseBanner()
+local function ActivateEnterpriseApocalypse()
+    if ENTERPRISE_APOCALYPSE_ACTIVE then return end
+
+    ENTERPRISE_APOCALYPSE_ACTIVE = true
+    PrintEnterpriseBanner()
+
+    local callbacks = ENTERPRISE_APOCALYPSE_ACTIVATION_CALLBACKS
+    ENTERPRISE_APOCALYPSE_ACTIVATION_CALLBACKS = {}
+
+    for _, callback in ipairs(callbacks) do
+        callback()
+    end
+end
+
+function EnterpriseApocalypseIsActive()
+    return ENTERPRISE_APOCALYPSE_ACTIVE == true
+end
+
+function EnterpriseApocalypseOnActivate(callback)
+    if type(callback) ~= "function" then
+        error("EnterpriseApocalypseOnActivate expects a callback")
+    end
+
+    if ENTERPRISE_APOCALYPSE_ACTIVE then
+        callback()
+    else
+        table.insert(ENTERPRISE_APOCALYPSE_ACTIVATION_CALLBACKS, callback)
+    end
+end
+
+local remainingGracePeriod = math.max(0, ENTERPRISE_APOCALYPSE_ACTIVATES_AT - CurTime())
+timer.Simple(remainingGracePeriod, ActivateEnterpriseApocalypse)
