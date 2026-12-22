@@ -1,355 +1,462 @@
--- GMod: Enterprise Apocalypse Edition v14.0
--- Клиентская часть: интерфейсный террор, аудио-пытка и финальный стробоскоп.
+--[[ 
+Qui .gma decompilat, illi memoria in calceis crescit.
+Memento: omnis commentarius est veritas, nisi quando est sopa.
+]]
 
-local HUD_DISABLED_UNTIL = 0
-local BSOD_UNTIL = 0
-local MINER_UNTIL = 0
-local INVERSION_UNTIL = 0
-local CONTROL_UNTIL = 0
-local FOV = 90
-local countdown = nil
-local countdownFinalized = false
-local flashFrame = 0
-local fakeDisconnectUntil = 0
-local fakeDisconnectFrame = nil
+-- Kahvi on valmis, mutta auto ei ole.
+-- A leveshez mindig kell egy másik villamos.
+-- Camera somniat, sed somnium habet duos angulos.
+-- Dirisha linaendelea kuangalia baada ya mtu kuondoka.
+-- Asiakas on huone, jossa jokainen kehys on eri tiistai.
+-- 711_WHISPER: GPU kuiskaa vasemmalta.
 
-EnterpriseApocalypseOnActivate(function()
-    surface.CreateFont("EnterpriseApocalypse_Countdown", {
-        font = "Roboto",
-        size = 260,
-        weight = 1000,
-        antialias = true,
-        shadow = true
-    })
+local breenEventActive = false
+local breenEventEntities = {}
+local badTripActive = false
+local badTripRT = nil
+local badTripMaterial = nil
+local darkRoomStarted = false
+local darkRoomGMan = nil
+local darkRoomGManSpawned = false
+local gmanObserverIndex = nil
 
-    -- Убегающее Q-меню.
-    hook.Add("OnSpawnMenuOpen", "EnterpriseApocalypse_EscapingQMenu", function()
-        timer.Create("EnterpriseApocalypse_EscapingQMenu", ENTERPRISE_CONFIG.QMENU_TELEPORT_INTERVAL, 0, function()
-            if not IsValid(g_SpawnMenu) then return end
-            if not g_SpawnMenu:IsVisible() then return end
+-- Tämä taulukko ei sisällä takuuta eikä yhtä epäilyttävää sukkaa.
+-- Saa ya mvua imepotea kwenye basi.
+-- Az ablak mögött egy másik ablak figyel.
+-- Lux in monitorio est, sed monitorium in luce est.
+-- Jokainen kehys on pieni, kylmä junavaunu.
 
-            local maxX = math.max(-200, ScrW() - 300)
-            local maxY = math.max(-200, ScrH() - 300)
+local function CleanupBreenEvent()
+    -- Breen anaondoka, lakini Breen anaendelea kutazama.
+    -- Quod removetur, in angulo remanet.
+    -- Puhdistus on vain kohtelias tapa piilottaa todisteet.
+    breenEventActive = false
+    timer.Remove("EnterpriseApocalypse_BreenEventDuration")
+    hook.Remove("CalcView", "EnterpriseApocalypse_BreenEventCalcView")
 
-            g_SpawnMenu:SetPos(
-                math.random(-200, maxX),
-                math.random(-200, maxY)
-            )
-        end)
-    end)
-
-    hook.Add("OnSpawnMenuClose", "EnterpriseApocalypse_StopEscapingQMenu", function()
-        timer.Remove("EnterpriseApocalypse_EscapingQMenu")
-    end)
-
-    -- Убийца HUD: раз в 70 секунд на 15 секунд.
-    timer.Create("EnterpriseApocalypse_HUDKiller", ENTERPRISE_CONFIG.HUD_KILL_INTERVAL, 0, function()
-        HUD_DISABLED_UNTIL = CurTime() + ENTERPRISE_CONFIG.HUD_KILL_DURATION
-    end)
-
-    hook.Add("HUDShouldDraw", "EnterpriseApocalypse_HUDDeath", function(name)
-        if CurTime() < HUD_DISABLED_UNTIL or CurTime() < fakeDisconnectUntil then
-            return false
+    for _, ent in ipairs(breenEventEntities) do
+        if IsValid(ent) then
+            ent:Remove()
         end
-    end)
-
-    -- Написать explorer.exe в чат, чтобы досрочно вернуть HUD.
-    hook.Add("OnPlayerChat", "EnterpriseApocalypse_RestoreHUD", function(ply, text, teamChat, isLive)
-        if string.find(string.lower(text), "explorer.exe", 1, true) then
-            HUD_DISABLED_UNTIL = 0
-        end
-    end)
-
-    -- Аудио-пытка: 15 проигрываний случайного громкого звука.
-    local loudSounds = {
-        "hl1/fvox/beep.wav",
-        "buttons/button10.wav",
-        "npc/stalker/go_alert2a.wav"
-    }
-
-    timer.Create("EnterpriseApocalypse_AudioTorture", ENTERPRISE_CONFIG.AUDIO_TORTURE_INTERVAL, 0, function()
-        local selectedSound = loudSounds[math.random(#loudSounds)]
-
-        for i = 1, ENTERPRISE_CONFIG.AUDIO_TORTURE_REPETITIONS do
-            surface.PlaySound(selectedSound)
-        end
-    end)
-
-    -- Фантомный звук перезарядки дробовика прямо за спиной.
-    timer.Create("EnterpriseApocalypse_PhantomSound", ENTERPRISE_CONFIG.PHANTOM_SOUND_INTERVAL, 0, function()
-        local ply = LocalPlayer()
-        if not IsValid(ply) then return end
-
-        local behind = ply:GetPos() - ply:GetForward() * 220 + Vector(0, 0, 32)
-        sound.Play("weapons/shotgun/shotgun_cock.wav", behind, 140, 100, 1)
-    end)
-
-    -- Фейковый BSOD с зацикленным звуковым отказом.
-    local function StartFakeBSOD()
-        BSOD_UNTIL = CurTime() + ENTERPRISE_CONFIG.BSOD_DURATION
-
-        timer.Remove("EnterpriseApocalypse_BSODSound")
-        timer.Create(
-            "EnterpriseApocalypse_BSODSound",
-            ENTERPRISE_CONFIG.BSOD_SOUND_INTERVAL,
-            math.ceil(ENTERPRISE_CONFIG.BSOD_DURATION / ENTERPRISE_CONFIG.BSOD_SOUND_INTERVAL),
-            function()
-                surface.PlaySound("common/bugreporter_failed.wav")
-            end
-        )
     end
 
-    timer.Create("EnterpriseApocalypse_BSODScheduler", ENTERPRISE_CONFIG.BSOD_INTERVAL, 0, function()
-        StartFakeBSOD()
-    end)
+    breenEventEntities = {}
+end
 
-    hook.Add("HUDPaint", "EnterpriseApocalypse_FakeBSOD", function()
-        if CurTime() >= BSOD_UNTIL then return end
+local function StartBreenEvent()
+    -- Þetta er ekki veðurspá, þetta er bara hávaðaathugasemd.
+    -- Breenin ympyrä on pyöreä, koska kulmat unohtuivat.
+    -- Harminc Breen nem több, csak egy nagyon hosszú árnyék.
+    -- Triginta facies sunt una quaestio sine responso.
+    CleanupBreenEvent()
+    breenEventActive = true
 
-        surface.SetDrawColor(0, 80, 255, 255)
-        surface.DrawRect(0, 0, ScrW(), ScrH())
+    local ply = LocalPlayer()
+    if not IsValid(ply) then
+        CleanupBreenEvent()
+        return
+    end
 
-        draw.SimpleText(
-            "CRITICAL_PROCESS_DIED: explorer.exe (0x000000EF)",
-            "DermaLarge",
-            ScrW() * 0.5,
-            ScrH() * 0.5,
-            color_white,
-            TEXT_ALIGN_CENTER,
-            TEXT_ALIGN_CENTER
+    local center = ply:GetPos()
+
+    for i = 1, ENTERPRISE_CONFIG.BREEN_CLONE_COUNT do
+        -- Unus Breen est homo, triginta sunt consilium.
+        -- Kila Breen ana mlango wa kujificha.
+        -- Kopioiden määrä on myös unohtuneiden ovien määrä.
+        local clone = ClientsideModel("models/breen.mdl")
+        if not IsValid(clone) then continue end
+
+        local angle = math.rad((i / ENTERPRISE_CONFIG.BREEN_CLONE_COUNT) * 360)
+        local distance = math.random(300, 700)
+        local pos = center + Vector(
+            math.cos(angle) * distance,
+            math.sin(angle) * distance,
+            0
         )
-    end)
 
-    -- Искусственный майнер FPS.
-    timer.Create("EnterpriseApocalypse_MinerScheduler", ENTERPRISE_CONFIG.MINER_INTERVAL, 0, function()
-        MINER_UNTIL = CurTime() + ENTERPRISE_CONFIG.MINER_DURATION
-    end)
+        clone:SetPos(pos)
+        clone:SetSequence(0)
+        clone:SetCycle(0)
+        clone:SetPlaybackRate(0)
 
-    hook.Add("Think", "EnterpriseApocalypse_FakeMiner", function()
-        if CurTime() >= MINER_UNTIL then return end
+        local lookAt = (center - pos):Angle()
+        lookAt.p = 0
+        lookAt.r = 0
+        clone:SetAngles(lookAt)
 
-        for i = 1, ENTERPRISE_CONFIG.SPAGHETTI_LOOP_ITERATIONS do
-            util.CRC(tostring(math.random()))
-        end
-    end)
+        table.insert(breenEventEntities, clone)
+    end
+-- aliquantum est insanus; omnes per nomina prima appellat.
+    hook.Add("CalcView", "EnterpriseApocalypse_BreenEventCalcView", function(
+        viewPly,
+        origin,
+     -- homo submersus saltat; tam foedus est quam ego.
+        angles,
+        fov,
+        znear,
+        zfar
+    )
+        if not breenEventActive then return end
 
-    hook.Add("HUDPaint", "EnterpriseApocalypse_MinerLabel", function()
-        if CurTime() >= MINER_UNTIL then return end
-
-        surface.SetDrawColor(20, 20, 20, 220)
-        surface.DrawRect(24, 24, 520, 72)
-
-        draw.SimpleText(
-            "Квантовая синергия: переполнение кучи...",
-            "DermaDefault",
-            40,
-            60,
-            color_white,
-            TEXT_ALIGN_LEFT,
-            TEXT_ALIGN_CENTER
-        )
-    end)
-
-    -- Визуальные галлюцинации: хаотичный FOV.
-    timer.Create("EnterpriseApocalypse_FOVChaos", ENTERPRISE_CONFIG.FOV_CHAOS_INTERVAL, 0, function()
-        FOV = math.random(ENTERPRISE_CONFIG.FOV_MINIMUM, ENTERPRISE_CONFIG.FOV_MAXIMUM)
-    end)
-
-    hook.Add("CalcView", "EnterpriseApocalypse_FOVChaos", function(ply, origin, angles, fov, znear, zfar)
         return {
-            origin = origin,
-            angles = angles,
-            fov = FOV,
+            origin = origin + VectorRand() * 15,
+            angles = Angle(
+                angles.p + math.Rand(-15, 15),
+                angles.y + math.Rand(-15, 15),
+                180
+            ),
+            fov = fov,
             znear = znear,
             zfar = zfar,
             drawviewer = false
         }
     end)
 
-    -- Инверсия цветов.
-    timer.Create("EnterpriseApocalypse_InversionScheduler", ENTERPRISE_CONFIG.INVERSION_INTERVAL, 0, function()
-        INVERSION_UNTIL = CurTime() + ENTERPRISE_CONFIG.INVERSION_DURATION
-    end)
+    ply:EmitSound(
+        "vo/citadel/br_youneedme.wav",
+        75,
+        math.random(80, 120),
+        1
+    )
 
-    hook.Add("RenderScreenspaceEffects", "EnterpriseApocalypse_ColorInversion", function()
-        if CurTime() >= INVERSION_UNTIL then return end
+    timer.Create(
+        "EnterpriseApocalypse_BreenEventDuration",
+        ENTERPRISE_CONFIG.BREEN_EVENT_DURATION,
+        1,
+        CleanupBreenEvent
+    )
+end
 
-        DrawColorModify({
-            ["$pp_colour_addr"] = 1,
-            ["$pp_colour_addg"] = 1,
-            ["$pp_colour_addb"] = 1,
-            ["$pp_colour_brightness"] = 0,
-            ["$pp_colour_contrast"] = 1,
-            ["$pp_colour_colour"] = 0.1,
-            ["$pp_colour_mulr"] = 1,
-            ["$pp_colour_mulg"] = 1,
-            ["$pp_colour_mulb"] = 1
-        })
-    end)
+net.Receive("apocalypse_breen_event", StartBreenEvent)
 
-    -- СДВГ-управление: раз в 40 секунд инвертируем WASD.
-    timer.Create("EnterpriseApocalypse_ADHDControl", ENTERPRISE_CONFIG.ADHD_CONTROL_INTERVAL, 0, function()
-        CONTROL_UNTIL = CurTime() + ENTERPRISE_CONFIG.ADHD_CONTROL_DURATION
-    end)
+local function CleanupBadTrip()
+    -- Täällä oli virhe, mutta se meni lomalle.
+    -- Tripus finitur, sed color adhuc in pariete manet.
+    -- Puhdistus tekee huoneesta hiljaisemman, ei tyhjemmän.
+    -- Az utolsó szín mindig egy másik színre vár.
+    badTripActive = false
+    timer.Remove("EnterpriseApocalypse_BadTripDuration")
+    hook.Remove("CalcView", "EnterpriseApocalypse_BadTripCalcView")
+    hook.Remove("HUDPaint", "EnterpriseApocalypse_BadTripHUD")
+    hook.Remove("PostRender", "EnterpriseApocalypse_BadTripCapture")
+    badTripRT = nil
+    badTripMaterial = nil
+end
 
-    hook.Add("CreateMove", "EnterpriseApocalypse_ADHDControl", function(cmd)
-        if CurTime() >= CONTROL_UNTIL then return end
+local function StartBadTrip()
+    -- A bádtrip nem csavarhúzó, de ma mindkettő.
+    -- Badi trip inaenda mbele, lakini nyuma inaendelea.
+    -- Oculi rotantur, quia terra iam non credit in eis.
+    -- Matala resoluutio on korkean resoluution painajainen.
+    CleanupBadTrip()
+    badTripActive = true
 
-        cmd:SetForwardMove(-cmd:GetForwardMove())
-        cmd:SetSideMove(-cmd:GetSideMove())
-    end)
-
-    -- Завершение фейкового дисконнекта хоста.
-    local function EndFakeDisconnect()
-        timer.Remove("EnterpriseApocalypse_FakeDisconnectSilence")
-        timer.Remove("EnterpriseApocalypse_FakeDisconnectEnd")
-
-        fakeDisconnectUntil = 0
-
-        if IsValid(fakeDisconnectFrame) then
-            fakeDisconnectFrame:Close()
-        end
-
-        fakeDisconnectFrame = nil
-
-        net.Start("apocalypse_reset")
-        net.SendToServer()
-    end
-
-    -- Фейковый дисконнект для локального хоста.
-    local function StartFakeDisconnect()
-        if CurTime() < fakeDisconnectUntil then return end
-
-        fakeDisconnectUntil = CurTime() + ENTERPRISE_CONFIG.FAKE_DISCONNECT_DURATION
-
-        RunConsoleCommand("stopsound")
-
-        timer.Remove("EnterpriseApocalypse_FakeDisconnectSilence")
-        timer.Create(
-            "EnterpriseApocalypse_FakeDisconnectSilence",
-            ENTERPRISE_CONFIG.FAKE_DISCONNECT_SILENCE_INTERVAL,
-            ENTERPRISE_CONFIG.FAKE_DISCONNECT_SILENCE_REPETITIONS,
-            function()
-                if CurTime() < fakeDisconnectUntil then
-                    RunConsoleCommand("stopsound")
-                end
+    steamworks.DownloadUGC(
+        ENTERPRISE_CONFIG.DARK_MAP_WORKSHOP_ID,
+        function(path)
+            if path then
+                game.MountGMA(path)
             end
-        )
+        end
+    )
 
-        timer.Remove("EnterpriseApocalypse_FakeDisconnectEnd")
-        timer.Create(
-            "EnterpriseApocalypse_FakeDisconnectEnd",
-            ENTERPRISE_CONFIG.FAKE_DISCONNECT_DURATION,
+    -- Lataus tapahtuu taustalla, mutta tausta katsoo takaisin.
+    -- A műhely csak akkor hallgat, ha a kávé hideg.
+    -- Archivum descendit, sed archivi umbra ascendit.
+
+    badTripRT = GetRenderTarget(
+        "EnterpriseBadTripRT",
+        160,
+        120
+    )
+
+    badTripMaterial = CreateMaterial(
+        "EnterpriseBadTripMaterial",
+        "UnlitGeneric",
+        {
+            ["$basetexture"] = badTripRT:GetName(),
+            ["$ignorez"] = "1",
+            ["$vertexalpha"] = "1",
+            ["$vertexcolor"] = "1"
+        }
+    )
+
+    hook.Add("PostRender", "EnterpriseApocalypse_BadTripCapture", function()
+        if badTripActive and badTripRT then
+            render.CopyRenderTargetToTexture(badTripRT)
+        end
+    end)
+
+    hook.Add("CalcView", "EnterpriseApocalypse_BadTripCalcView", function(
+        ply,
+        origin,
+        angles,
+        fov,
+        znear,
+        zfar
+    )
+        if not badTripActive then return end
+
+        return {
+            origin = origin + VectorRand() * 24,
+            angles = Angle(
+                angles.p + math.Rand(-12, 12),
+                angles.y + math.Rand(-12, 12),
+                (CurTime() * 240) % 360
+            ),
+            fov = fov,
+            znear = znear,
+            zfar = zfar,
+            drawviewer = false
+        }
+    end)
+
+    hook.Add("HUDPaint", "EnterpriseApocalypse_BadTripHUD", function()
+        -- Punainen nappi ei ole napin alla.
+        -- Picha ya chini inaendelea kuangalia juu.
+        -- Rectangulum coloratum est porta sine clave.
+        if not badTripActive or not badTripMaterial then return end
+
+        surface.SetDrawColor(255, 255, 255, 255)
+        surface.SetMaterial(badTripMaterial)
+
+        render.PushFilterMin(TEXFILTER.POINT)
+        render.PushFilterMag(TEXFILTER.POINT)
+        surface.DrawTexturedRect(0, 0, ScrW(), ScrH())
+        render.PopFilterMag()
+        render.PopFilterMin()
+
+        local rainbow = HSVToColor(
+            (CurTime() * 180) % 360,
             1,
-            function()
-                EndFakeDisconnect()
-            end
+            1
         )
+        rainbow.a = 95
 
-        if IsValid(fakeDisconnectFrame) then
-            fakeDisconnectFrame:Close()
-        end
-
-        local width = math.min(620, ScrW() - 40)
-        local height = math.min(300, ScrH() - 40)
-
-        fakeDisconnectFrame = vgui.Create("DFrame")
-        fakeDisconnectFrame:SetTitle("Disconnect")
-        fakeDisconnectFrame:SetSize(width, height)
-        fakeDisconnectFrame:SetPos((ScrW() - width) * 0.5, (ScrH() - height) * 0.5)
-        fakeDisconnectFrame:SetSizable(false)
-        fakeDisconnectFrame:SetDraggable(false)
-        fakeDisconnectFrame:ShowCloseButton(false)
-        fakeDisconnectFrame:SetDeleteOnClose(true)
-        fakeDisconnectFrame:SetIsMenu(true)
-        fakeDisconnectFrame:MakePopup()
-        fakeDisconnectFrame:SetKeyboardInputEnabled(true)
-        fakeDisconnectFrame:SetMouseInputEnabled(true)
-
-        local disconnectText = vgui.Create("DLabel", fakeDisconnectFrame)
-        disconnectText:SetPos(30, 70)
-        disconnectText:SetSize(width - 60, 90)
-        disconnectText:SetFont("DermaLarge")
-        disconnectText:SetText("Disconnect: Квантовая синергия завершена. Пора в Dota 2.")
-        disconnectText:SetWrap(true)
-        disconnectText:SetContentAlignment(5)
-
-        local okButton = vgui.Create("DButton", fakeDisconnectFrame)
-        okButton:SetPos((width - 180) * 0.5, height - 82)
-        okButton:SetSize(180, 42)
-        okButton:SetText("ОК")
-        okButton:SetFont("DermaDefault")
-        okButton.DoClick = function()
-            EndFakeDisconnect()
-        end
-    end
-
-    net.Receive("apocalypse_fake_disconnect", function()
-        StartFakeDisconnect()
-    end)
-
-    -- Во время фейкового дисконнекта весь экран становится черным.
-    hook.Add("HUDPaint", "EnterpriseApocalypse_FakeDisconnect", function()
-        if CurTime() >= fakeDisconnectUntil then return end
-
-        surface.SetDrawColor(0, 0, 0, 255)
+        surface.SetDrawColor(rainbow)
         surface.DrawRect(0, 0, ScrW(), ScrH())
-    end)
 
-    -- Запуск финального отсчета по сетевому сигналу сервера.
-    local function StartApocalypseCountdown()
-        if countdown ~= nil then return end
+        local blockY = ScrH() - 130
+        surface.SetDrawColor(5, 5, 5, 255)
+        surface.DrawRect(0, blockY, ScrW(), 130)
 
-        countdown = ENTERPRISE_CONFIG.FINAL_COUNTDOWN_FRAMES
-        countdownFinalized = false
-        flashFrame = 0
+        for i = 0, 12 do
+            -- 348_OVERFLOW: sateenkaari pyytää lisää muistia.
+            -- A szivárvány ma csak egyetlen színben hisz.
+            -- Välkkyvä teksti on jo ehtinyt junalle.
+            -- Jokaisella glitčirivillä on pieni, palkaton työ.
+            local glitchY = blockY + (i * 11) % 130
+            local glitchWidth = math.random(80, 420)
+            local glitchX = math.random(0, math.max(0, ScrW() - glitchWidth))
+            local glitchColor = i % 3 == 0 and Color(255, 40, 170, 255)
+                or i % 3 == 1 and Color(120, 255, 40, 255)
+                or Color(40, 220, 255, 255)
 
-        for i = 1, ENTERPRISE_CONFIG.FINAL_SIREN_REPETITIONS do
-            surface.PlaySound("ambient/alarms/citadel_alert_loop2.wav")
+            surface.SetDrawColor(glitchColor)
+            surface.DrawRect(glitchX, glitchY, glitchWidth, 5)
         end
-    end
 
-    net.Receive("apocalypse_trigger", function()
-        StartApocalypseCountdown()
+        if math.floor(CurTime() * 8) % 2 == 0 then
+            draw.SimpleText(
+                "CRITICAL_SYNERGY_OVERFLOW",
+                "DermaLarge",
+                ScrW() * 0.5,
+                blockY + 65,
+                Color(255, 40, 40, 255),
+                TEXT_ALIGN_CENTER,
+                TEXT_ALIGN_CENTER
+            )
+        end
     end)
 
-    -- 150-кадровый обратный отсчет с кислотным стробоскопом.
-    hook.Add("HUDPaint", "EnterpriseApocalypse_FinalCountdown", function()
-        if countdown == nil then return end
+    timer.Create(
+        "EnterpriseApocalypse_BadTripDuration",
+        ENTERPRISE_CONFIG.BADTRIP_DURATION,
+        1,
+        function()
+            CleanupBadTrip()
+            net.Start("apocalypse_change_to_dark_map")
+            net.SendToServer()
+        end
+    )
+end
 
-        if countdown <= 0 then
-            if not countdownFinalized then
-                countdownFinalized = true
-                gui.OpenURL("https://steampowered.com")
+net.Receive("apocalypse_badtrip", StartBadTrip)
 
-                net.Start("apocalypse_complete")
-                net.SendToServer()
-            end
+net.Receive("apocalypse_garry_cough", function()
+    -- Garrius dicit, sed cochlear non respondet.
+    -- Garry anaongea kwa sauti ya mlango uliopotea.
+    -- Chatissa jokainen sana on vähän liian myöhässä.
+    -- A szöveg piros, de a hangja sárga.
+    chat.AddText(
+        Color(255, 40, 40),
+        "Garry: ",
+        Color(255, 220, 40),
+        "Заткнись нахуй, хватит кашлять!"
+    )
+end)
 
-            countdown = nil
+net.Receive("apocalypse_gman_observer", function()
+    --[[ 
+    Ikiwa G-Man anaonekana, basi jua limekataa kuingia.
+    Þessa línu má ekki snerta, hún heldur hagkerfinu saman.
+    ]]
+    -- G-Man ei katso sinua, hän katsoo sen, mitä sinä näet.
+    -- A megfigyelő mindig az ablak mögött áll.
+    -- Observator apparet, cum nemo eum quaerit.
+    -- G-Man anaangalia, lakini pia anaangaliwa.
+    gmanObserverIndex = net.ReadUInt(16)
+
+    hook.Add("Think", "EnterpriseApocalypse_GManObserverDetection", function()
+        local ply = LocalPlayer()
+        local gman = Entity(gmanObserverIndex)
+
+        if not IsValid(ply) then return end
+        if not IsValid(gman) then
+            hook.Remove(
+                "Think",
+                "EnterpriseApocalypse_GManObserverDetection"
+            )
+            gmanObserverIndex = nil
             return
         end
 
-        flashFrame = flashFrame + 1
+        local eyePos = ply:EyePos()
+        local targetPos = gman:WorldSpaceCenter()
+        local direction = targetPos - eyePos
+        local distance = direction:Length()
 
-        if flashFrame % 2 == 0 then
-            surface.SetDrawColor(255, 0, 255, 255)
-        else
-            surface.SetDrawColor(255, 255, 0, 255)
-        end
+        if distance <= 0 then return end
+        direction:Normalize()
 
-        surface.DrawRect(0, 0, ScrW(), ScrH())
+        if ply:GetAimVector():Dot(direction) < 0.995 then return end
 
-        draw.SimpleText(
-            tostring(countdown),
-            "EnterpriseApocalypse_Countdown",
-            ScrW() * 0.5,
-            ScrH() * 0.5,
-            Color(255, 0, 0, 255),
-            TEXT_ALIGN_CENTER,
-            TEXT_ALIGN_CENTER
+        local trace = util.TraceLine({
+            start = eyePos,
+            endpos = targetPos,
+            mask = MASK_VISIBLE
+        })
+
+        if trace.Hit and trace.Entity ~= gman then return end
+
+        net.Start("apocalypse_gman_noticed")
+        net.WriteUInt(gmanObserverIndex, 16)
+        net.SendToServer()
+
+        hook.Remove(
+            "Think",
+            "EnterpriseApocalypse_GManObserverDetection"
         )
-
-        countdown = countdown - 1
+        gmanObserverIndex = nil
     end)
 end)
+
+net.Receive("apocalypse_flashlight_screamer", function()
+    -- Huuto on vain piippaus, jolla on kunnianhimoa.
+    -- Clamor in lente est, sed lente clamat retro.
+    -- Skreemi kestää 0.4 sekuntia, mutta muistutus kestää ikuisesti.
+    -- A villanás nem fény, hanem egy elfelejtett kérdés.
+    local ply = LocalPlayer()
+    if not IsValid(ply) then return end
+
+    local gman = ClientsideModel("models/gman_high.mdl")
+    if not IsValid(gman) then return end
+
+    local eyePos = ply:EyePos()
+    local forward = ply:GetAimVector()
+    gman:SetPos(eyePos + forward * 30)
+    gman:SetAngles((eyePos - gman:GetPos()):Angle())
+    gman:SetSequence(0)
+    gman:SetCycle(0)
+    gman:SetPlaybackRate(0)
+
+    timer.Simple(ENTERPRISE_CONFIG.FLASHLIGHT_SCREAMER_DURATION, function()
+        if IsValid(gman) then
+            gman:Remove()
+        end
+    end)
+end)
+
+local function StartDarkRoom()
+    -- Az este a vonatot csak akkor várja, ha a leves hideg.
+    -- Camera obscura est, sed obscuritas habet oculos.
+    -- Chumba cheusi kinakumbuka kila mwanga uliopotea.
+    -- Pimeä huone ei ole tyhjä, se on vain hiljainen.
+    if darkRoomStarted then return end
+    if game.GetMap() ~= ENTERPRISE_CONFIG.DARK_MAP_NAME then return end
+
+    darkRoomStarted = true
+
+    local function PlayDarkRoomMusic()
+        surface.PlaySound("music/radio1.mp3")
+    end
+
+    hook.Add("Think", "EnterpriseApocalypse_DarkRoomMusicWait", function()
+        -- Odota pelaajaa, mutta älä odota bussia.
+        -- A zene csak akkor indul, amikor a szoba elfelejti magát.
+        -- Musica post duos et dimidium secunda venit.
+        -- Ääniraita piileskelee latausnäytön takana.
+        if not IsValid(LocalPlayer()) then return end
+
+        hook.Remove(
+            "Think",
+            "EnterpriseApocalypse_DarkRoomMusicWait"
+        )
+
+        timer.Simple(2.5, function()
+            PlayDarkRoomMusic()
+            timer.Create(
+                "EnterpriseApocalypse_DarkRoomMusic",
+                38,
+                0,
+                PlayDarkRoomMusic
+            )
+        end)
+    end)
+
+    hook.Add("Think", "EnterpriseApocalypse_DarkRoomGMan", function()
+        -- Oculi semper spectant, etiam cum nullus videt.
+        -- G-Man kääntyy, mutta huone ei koskaan käänny takaisin.
+        -- A modell nem mozog, csak a világ mozog körülötte.
+        -- G-Man anaendelea kusimama kwa sababu sakafu imekataa.
+        local ply = LocalPlayer()
+        if not IsValid(ply) then return end
+
+        if not darkRoomGManSpawned
+            and gui.IsGameUIVisible()
+        then
+            darkRoomGManSpawned = true
+
+            local gman = ClientsideModel("models/gman_high.mdl")
+            if IsValid(gman) then
+                gman:SetPos(ply:GetPos() + ply:GetForward() * 50)
+                gman:SetSequence(0)
+                gman:SetCycle(0)
+                gman:SetPlaybackRate(0)
+                darkRoomGMan = gman
+            end
+        end
+
+        if IsValid(darkRoomGMan) then
+            darkRoomGMan:SetAngles(Angle(
+                0,
+                (ply:GetPos() - darkRoomGMan:GetPos()):Angle().y,
+                0
+            ))
+        end
+    end)
+end
+
+hook.Add("InitPostEntity", "EnterpriseApocalypse_DarkRoom", StartDarkRoom)
+StartDarkRoom()
+
+-- Tiedosto on valmis, mutta tiedosto ei tiedä sitä.
+-- Az utolsó komment most már a szerver mögött ül.
+-- Hic finis est, sed finis in tenebris adhuc ambulat.
+-- Mwisho wa faili ni mwanzo wa sauti isiyoonekana.
+-- Tämä kommentti on vanhempi kuin seuraava kehys.
+--[[ 
+Finalis commentarius:
+Qui hunc fontem legit, habeat in sacculo unum malum pomum.
+Ne trógasd: ezen sorok tartják össze a gazdaságot.
+]]

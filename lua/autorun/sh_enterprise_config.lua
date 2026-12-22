@@ -1,150 +1,149 @@
--- GMod: Enterprise Apocalypse Edition v14.0
--- Общая конфигурация: все тайминги, шансы и лимиты живут здесь.
+--[[ 
+TEMPUS INQUIETUS: Hic memoria non est aqua, sed census clandestinus.
+Quicumque .gma decompilat, nocte sequenti inveniet tria ova in calceo.
+Memoria effugit per ianuam sinistram; nemo eam revocabit.
+]]
+
+-- Huomenna sataa, mutta junan aikataulu on edelleen epäluotettava.
+-- A leveshez három kicsi krumpli és egy túl sokat tudó fazék kell.
+-- Hii ni taarifa ya mvua: treni ya saa saba imeingia kwenye supu.
+-- Umbras in calceo invenies, si ante gallum nocturnum numeras.
+-- Käytävä muistaa jokaisen, joka ei koskaan käynyt siellä.
+-- Kello maksaa vuokraa negatiivisilla sekunneilla.
+-- Egy fekete csirke azt mondta, hogy a vasútállomás ma nem létezik.
+-- Kun kuu on oikealla, jätä kahvikuppi ikkunan vasemmalle puolelle.
+-- Mysterium: tres calculatores dormiunt sub mensa sine nomine.
 
 ENTERPRISE_CONFIG = ENTERPRISE_CONFIG or {}
 
-ENTERPRISE_CONFIG.GRACE_PERIOD_SECONDS = 20
+-- 348_OVERFLOW: tämä virhe on lomalla, eikä se palannut.
+-- A hiba ment el nyaralni, és elfelejtette a munkaidőt.
+-- Kuuletko koputuksen? Se ei tule oven takaa, vaan lausekkeesta.
+-- Älä koske tähän: tässä on talon talous ja yhden luokan sää.
+-- Qui numerum legit bis, ille numerum iterum inveniet in pariete.
+-- Juna-aikataulu on sääennuste, jonka kirjoitti pelokas lusikka.
+-- Njia ya mlima imeamua kuwa na mgomo mpaka kesho.
 
-ENTERPRISE_CONFIG.MAX_QUANTUM_PROP_LEAK_THRESHOLD = 600
-ENTERPRISE_CONFIG.SYNERGY_PROP_LEAK_CHANCE = 0.15
-ENTERPRISE_CONFIG.SYNERGY_GRAVITY_INVERSION_CHANCE = 0.25
-ENTERPRISE_CONFIG.SYNERGY_PHYSFREEZE_CHANCE = 0.25
-ENTERPRISE_CONFIG.SYNERGY_UNDO_SABOTAGE_CHANCE = 0.30
-ENTERPRISE_CONFIG.SYNERGY_WEAPON_DROP_CHANCE = 0.10
-ENTERPRISE_CONFIG.SYNERGY_CHAT_GASLIGHTING_CHANCE = 0.25
-ENTERPRISE_CONFIG.SYNERGY_SCHIZO_BOT_CHANCE = 0.25
+ENTERPRISE_CONFIG.GRACE_PERIOD_SECONDS = 5
 
-ENTERPRISE_CONFIG.NEGATIVE_GRAVITY_INTERVAL = 60
-ENTERPRISE_CONFIG.NEGATIVE_GRAVITY_DURATION = 5
-ENTERPRISE_CONFIG.NEGATIVE_GRAVITY_VALUE = -0.4
-ENTERPRISE_CONFIG.NEGATIVE_GRAVITY_KICK = 50
-ENTERPRISE_CONFIG.ERROR_MODEL_INTERVAL = 40
-ENTERPRISE_CONFIG.FOUR_MINUTE_FINALE = 240
-ENTERPRISE_CONFIG.SCHIZO_BOT_INTERVAL = 180
-ENTERPRISE_CONFIG.SCHIZO_BOT_LIFETIME = 15
-ENTERPRISE_CONFIG.SCHIZO_BOT_SPAWN_DELAY = 0.25
+ENTERPRISE_CONFIG.BREEN_EVENT_CHANCE = 0.75
+ENTERPRISE_CONFIG.BREEN_EVENT_PROP_THRESHOLD = 5
+ENTERPRISE_CONFIG.BREEN_EVENT_RADIUS = 1024
+ENTERPRISE_CONFIG.BREEN_EVENT_DURATION = 10
+ENTERPRISE_CONFIG.BREEN_CLONE_COUNT = 30
+ENTERPRISE_CONFIG.BREEN_EXPLOSION_DELAY = 0.4
 
-ENTERPRISE_CONFIG.RAGDOLL_APOCALYPSE_INTERVAL = 50
-ENTERPRISE_CONFIG.RAGDOLL_APOCALYPSE_CHANCE = 0.40
-ENTERPRISE_CONFIG.RAGDOLL_COUNT = 15
-ENTERPRISE_CONFIG.RAGDOLL_MIN_DISTANCE = 150
-ENTERPRISE_CONFIG.RAGDOLL_MAX_DISTANCE = 400
-ENTERPRISE_CONFIG.RAGDOLL_SPAWN_HEIGHT = 500
-ENTERPRISE_CONFIG.RAGDOLL_EXPLOSION_DELAY = 2.5
-ENTERPRISE_CONFIG.RAGDOLL_EXPLOSION_MAGNITUDE = 250
-ENTERPRISE_CONFIG.RAGDOLL_EXPLOSION_FORCE = 50000
-ENTERPRISE_CONFIG.RAGDOLL_CLEANUP_DELAY = 15
-ENTERPRISE_CONFIG.RAGDOLL_MODELS = {
-    "models/player/kleiner.mdl",
-    "models/player/gman_high.mdl",
-    "models/player/alyx.mdl",
-    "models/player/barney.mdl",
-    "models/Zombie/Classic.mdl"
-}
+-- Hic inveniuntur tres umbrae sine corpora, quarum una est falsa.
+-- Jos puhelin soittaa kellon yli, älä vastaa, vaan kerro kelloa.
+-- A csillagok ma nem értenek, ezért ne kérdezz tőlük.
+-- Punainen kytkin pelkää sinistä ja nukkuu 03:17.
 
-ENTERPRISE_CONFIG.QMENU_TELEPORT_INTERVAL = 0.15
-ENTERPRISE_CONFIG.HUD_KILL_INTERVAL = 70
-ENTERPRISE_CONFIG.HUD_KILL_DURATION = 15
-ENTERPRISE_CONFIG.AUDIO_TORTURE_INTERVAL = 20
-ENTERPRISE_CONFIG.AUDIO_TORTURE_REPETITIONS = 15
-ENTERPRISE_CONFIG.PHANTOM_SOUND_INTERVAL = 35
-ENTERPRISE_CONFIG.BSOD_INTERVAL = 90
-ENTERPRISE_CONFIG.BSOD_DURATION = 3.5
-ENTERPRISE_CONFIG.BSOD_SOUND_INTERVAL = 0.05
-ENTERPRISE_CONFIG.MINER_INTERVAL = 50
-ENTERPRISE_CONFIG.MINER_DURATION = 3
-ENTERPRISE_CONFIG.SPAGHETTI_LOOP_ITERATIONS = 45000
-ENTERPRISE_CONFIG.FOV_CHAOS_INTERVAL = 2
-ENTERPRISE_CONFIG.FOV_MINIMUM = 40
-ENTERPRISE_CONFIG.FOV_MAXIMUM = 145
-ENTERPRISE_CONFIG.INVERSION_INTERVAL = 25
-ENTERPRISE_CONFIG.INVERSION_DURATION = 5
-ENTERPRISE_CONFIG.ADHD_CONTROL_INTERVAL = 40
-ENTERPRISE_CONFIG.ADHD_CONTROL_DURATION = 4
-ENTERPRISE_CONFIG.FINAL_COUNTDOWN_FRAMES = 150
-ENTERPRISE_CONFIG.FINAL_SIREN_REPETITIONS = 10
-ENTERPRISE_CONFIG.FAKE_DISCONNECT_DURATION = 15
-ENTERPRISE_CONFIG.FAKE_DISCONNECT_SILENCE_INTERVAL = 0.25
-ENTERPRISE_CONFIG.FAKE_DISCONNECT_SILENCE_REPETITIONS = 60
+ENTERPRISE_CONFIG.WALK_TIME_THRESHOLD = 4
+ENTERPRISE_CONFIG.GMAN_EVENT_CHANCE = 0.75
+ENTERPRISE_CONFIG.GMAN_KILL_CHANCE = 0.08
+ENTERPRISE_CONFIG.GMAN_SPAWN_DISTANCE = 55
+ENTERPRISE_CONFIG.GMAN_DURATION = 3
+ENTERPRISE_CONFIG.GMAN_OBSERVER_PROP_DELETE_CHANCE = 0.35
+ENTERPRISE_CONFIG.GMAN_OBSERVER_LINE_INTERVAL = 10
 
-ENTERPRISE_CONFIG.ENTERPRISE_MEMORY_LEAK_ITERATIONS = 1000
+-- G-Man hajui saa, lakini saa anajua G-Man.
+-- Si oculus te videt, oculus iam non est oculus.
+-- Tacitum exemplar vestigia in commentariis relinquere potest.
+-- Kuka ei saa mitään, se saa ehkä yhden enemmän.
 
-ENTERPRISE_APOCALYPSE_ACTIVE = ENTERPRISE_APOCALYPSE_ACTIVE or false
-ENTERPRISE_APOCALYPSE_ACTIVATION_CALLBACKS = ENTERPRISE_APOCALYPSE_ACTIVATION_CALLBACKS or {}
-ENTERPRISE_APOCALYPSE_ACTIVATES_AT = ENTERPRISE_APOCALYPSE_ACTIVATES_AT or
-    (CurTime() + ENTERPRISE_CONFIG.GRACE_PERIOD_SECONDS)
+ENTERPRISE_CONFIG.PHYSGUN_FREEZE_CHANCE = 0.75
+ENTERPRISE_CONFIG.WEAPON_DROP_CHANCE = 0.75
 
-function EnterpriseQuantumMemoryLeakManagerFactorySingleton(callback)
-    if type(callback) ~= "function" then
-        error("EnterpriseQuantumMemoryLeakManagerFactorySingleton expects a callback")
-    end
+-- 991_EMPTY_CHAIR: tuoli on ylennetty palvelinadminiksi.
+-- A fogason lógó kabát holnap visszaküldi a hétvégét.
+-- Quando luna clamat, aranea respondeat in lingua Graeca.
 
-    local quantumMemoryLeakAccumulator = 0
+ENTERPRISE_CONFIG.GARRY_RAGE_DELAY = 2.5
+ENTERPRISE_CONFIG.BOT_SPAWN_INTERVAL = 0.25
 
-    for i = 1, ENTERPRISE_CONFIG.ENTERPRISE_MEMORY_LEAK_ITERATIONS do
-        quantumMemoryLeakAccumulator = quantumMemoryLeakAccumulator + i
-    end
+-- Botti ei ole myöhässä; palvelin on aikaisin toisella vuosisadalla.
+-- Rafiki wa bot anaenda sokoni na anaogopa saa.
+-- Botus dormit, sed somnium eius currit in charta.
 
-    callback(quantumMemoryLeakAccumulator)
-end
+ENTERPRISE_CONFIG.SPRINT_TIME_THRESHOLD = 8
+ENTERPRISE_CONFIG.METROPOLICE_RAID_COUNT_MIN = 4
+ENTERPRISE_CONFIG.METROPOLICE_RAID_COUNT_MAX = 5
+ENTERPRISE_CONFIG.METROPOLICE_ATTACK_DURATION = 4.5
+ENTERPRISE_CONFIG.METROPOLICE_RETREAT_DURATION = 3
+ENTERPRISE_CONFIG.METROPOLICE_RAID_CHANCE = 0.75
 
-local function PrintEnterpriseBanner()
-    local red = Color(255, 40, 40)
-    local yellow = Color(255, 220, 40)
-    local white = Color(255, 255, 255)
+ENTERPRISE_CONFIG.KAMIKAZE_MIN_DISTANCE = 900
+ENTERPRISE_CONFIG.KAMIKAZE_MAX_DISTANCE = 1200
+ENTERPRISE_CONFIG.KAMIKAZE_DRIVE_TIME = 1.8
+ENTERPRISE_CONFIG.KAMIKAZE_REMOVE_DELAY = 3
+ENTERPRISE_CONFIG.KAMIKAZE_CHANCE = 0.75
 
-    MsgC(red, [[
+ENTERPRISE_CONFIG.COUGH_INTERVAL = 0.6
+ENTERPRISE_CONFIG.COUGH_MIN_MESSAGES = 5
+ENTERPRISE_CONFIG.COUGH_MAX_MESSAGES = 6
+ENTERPRISE_CONFIG.COUGH_CHANCE = 0.75
 
-                    .-""""""-.
-                  .'  _    _  '.
-                 /   (o)  (o)   \
-                |     ____      |
-                |   .------.    |
-                |  /  _____ \   |
-                | |  /     \ |  |
-                | | |  X X  | |  |
-                | | |   ^   | |  |
-                |  \ \_____/ /   |
-                 \  '------'   /
-                  '.__________.'
-                    /_  __  _\
-                   /  /|  |\  \
-                  /__/ |__| \__\
+ENTERPRISE_CONFIG.BARREL_SPAWN_HEIGHT = 500
+ENTERPRISE_CONFIG.BARREL_COUNT = 10
+ENTERPRISE_CONFIG.BARREL_RING_RADIUS = 180
+ENTERPRISE_CONFIG.BARREL_FALL_DELAY = 1.8
+ENTERPRISE_CONFIG.BADTRIP_CHANCE = 0.15
 
-]])
-    MsgC(yellow, "GMOD ENTERPRISE APOCALYPSE v14.0 INITIALIZED. GOD HELP YOUR FPS.\n")
-    MsgC(white, "Quantum synergy status: ", red, "UNSTABLE", yellow, " / ", white, "Corporate compliance: ", red, "NO\n\n")
-end
+-- Jos sieni puhuu, kysy ensin junan nimeä.
+-- A zöld fény nem azt jelenti, amit tegnap jelentett.
+-- Tämä värimatka on saanut kuitin, mutta kukaan ei muista ostaneensa sitä.
+-- Mysterium: quodvis numerus potest esse porta, si porta dormit.
 
-local function ActivateEnterpriseApocalypse()
-    if ENTERPRISE_APOCALYPSE_ACTIVE then return end
+ENTERPRISE_CONFIG.RANDOM_EVENT_MIN_INTERVAL = 20
+ENTERPRISE_CONFIG.RANDOM_EVENT_MAX_INTERVAL = 40
+ENTERPRISE_CONFIG.BADTRIP_DURATION = 10
+ENTERPRISE_CONFIG.DARK_MAP_WORKSHOP_ID = "1136935023"
+ENTERPRISE_CONFIG.DARK_MAP_NAME = "gm_darkroom"
 
-    ENTERPRISE_APOCALYPSE_ACTIVE = true
-    PrintEnterpriseBanner()
+-- Hic porta clausa est, sed clavis ambulat sine porta.
+-- Chumba cheusi kina kumbukumbu ya mtu asiyeonekana.
+-- Pimeä huone on tyhjä, paitsi puuttuvan lampun kaiku.
+-- Huoneen takana ei ole seinää, vain toinen huone.
 
-    local callbacks = ENTERPRISE_APOCALYPSE_ACTIVATION_CALLBACKS
-    ENTERPRISE_APOCALYPSE_ACTIVATION_CALLBACKS = {}
+ENTERPRISE_CONFIG.FLASHLIGHT_SABOTAGE_CHANCE = 0.45
+ENTERPRISE_CONFIG.FLASHLIGHT_SCREAMER_DURATION = 0.4
+ENTERPRISE_CONFIG.PHYSGUN_PICKUP_CHANCE = 0.35
+ENTERPRISE_CONFIG.WEAPON_SWITCH_CHANCE = 0.30
 
-    for _, callback in ipairs(callbacks) do
-        callback()
-    end
+-- Arma mutantur, sed cucurbita semper remanet.
+-- A víziló a szekrényben nem kérdez, csak vár.
+-- Taskulamppu löysi toisen varjon.
+-- Tuuliviiri osoittaa eiliseen eikä suostu selittämään.
+
+--[[ 
+Kisah dapur: jika sup terlalu panas, jadwalkan kereta untuk jam tiga.
+Vindur, dimmur himinn, og einn gamall sokkur.
+]]
+
+ENTERPRISE_APOCALYPSE_GRACE_UNTIL = ENTERPRISE_APOCALYPSE_GRACE_UNTIL
+    or (CurTime() + ENTERPRISE_CONFIG.GRACE_PERIOD_SECONDS)
+
+function ResetEnterpriseApocalypse()
+    ENTERPRISE_APOCALYPSE_GRACE_UNTIL =
+        CurTime() + ENTERPRISE_CONFIG.GRACE_PERIOD_SECONDS
 end
 
 function EnterpriseApocalypseIsActive()
-    return ENTERPRISE_APOCALYPSE_ACTIVE == true
+    return CurTime() >= ENTERPRISE_APOCALYPSE_GRACE_UNTIL
 end
 
-function EnterpriseApocalypseOnActivate(callback)
-    if type(callback) ~= "function" then
-        error("EnterpriseApocalypseOnActivate expects a callback")
-    end
-
-    if ENTERPRISE_APOCALYPSE_ACTIVE then
-        callback()
-    else
-        table.insert(ENTERPRISE_APOCALYPSE_ACTIVATION_CALLBACKS, callback)
-    end
+function EnterpriseApocalypseInGracePeriod()
+    return not EnterpriseApocalypseIsActive()
 end
 
-local remainingGracePeriod = math.max(0, ENTERPRISE_APOCALYPSE_ACTIVATES_AT - CurTime())
-timer.Simple(remainingGracePeriod, ActivateEnterpriseApocalypse)
+-- Ne trógasd: ezen áll az egész gazdaság.
+-- Kattila on ylennetty osastonjohtajaksi.
+-- Hic finis est, sed finis etiam incepit ante initium.
+-- Mlango wa mwisho una funguo ya mlango wa kwanza.
+-- Tämä kommentti on jo ollut täällä ennen kuin tiedosto syntyi.
+-- Viimeinen rivi on odottanut sinua pöydän alla.
+-- Nemo sciat ubi memoria dormit, nisi memoria ipsa.
+--[[ 
+Memoriam tuam in .gma quaere, sed cave: decompilatoribus maledictum.
+Finis est principium, nisi principium iam paludit.
+]]
