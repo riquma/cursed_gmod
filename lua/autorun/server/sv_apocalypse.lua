@@ -14,6 +14,7 @@ Si memoria effugit, claude fenestram et accusa ventum.
 util.AddNetworkString("apocalypse_breen_event")
 util.AddNetworkString("apocalypse_badtrip")
 util.AddNetworkString("apocalypse_garry_cough")
+util.AddNetworkString("apocalypse_garry_message")
 util.AddNetworkString("apocalypse_change_to_dark_map")
 util.AddNetworkString("apocalypse_flashlight_screamer")
 util.AddNetworkString("apocalypse_gman_observer")
@@ -79,6 +80,31 @@ local function FindGroundPosition(pos)
     end
 
     return pos
+end
+
+local function FindGManObserverPosition(ply)
+    if not IsUsablePlayer(ply) then return nil end
+    if not navmesh or not navmesh.GetNavAreas then return nil end
+
+    local playerPos = ply:GetPos()
+    local farthestPos = nil
+    local farthestDistance = 0
+
+    for _, navArea in ipairs(navmesh.GetNavAreas()) do
+        if not navArea or not navArea.GetCenter then continue end
+
+        local navPos = navArea:GetCenter()
+        if not isvector(navPos) then continue end
+
+        local distance = navPos:DistToSqr(playerPos)
+        if distance > farthestDistance then
+            farthestDistance = distance
+            farthestPos = navPos
+        end
+    end
+
+    if not farthestPos then return nil end
+    return FindGroundPosition(farthestPos)
 end
 
 local function FindNearbyProps(ply)
@@ -247,6 +273,11 @@ local function TriggerGMan(ply)
         end
 
         ply:Freeze(false)
+        local observerPos = FindGManObserverPosition(ply)
+        if observerPos then
+            gman:SetPos(observerPos)
+        end
+
         StartGManObserver(gman, ply)
     end)
 end
@@ -277,20 +308,6 @@ function StartGManObserver(gman, ply)
         ))
     end)
 
-    hook.Add("PlayerSpawnedProp", "EnterpriseApocalypse_GManPropSabotage", function(
-        spawnedBy,
-        prop
-    )
-        if spawnedBy ~= observerPly or not IsValid(prop) then return end
-        if math.random()
-            > ENTERPRISE_CONFIG.GMAN_OBSERVER_PROP_DELETE_CHANCE
-        then
-            return
-        end
-
-        prop:Remove()
-    end)
-
     hook.Add("PlayerDeath", "EnterpriseApocalypse_GManObserverDeath", function(
         target
     )
@@ -298,50 +315,6 @@ function StartGManObserver(gman, ply)
             CleanupGManObserver()
         end
     end)
-
-    timer.Create(
-        "EnterpriseApocalypse_GManObserverInterference",
-        ENTERPRISE_CONFIG.GMAN_OBSERVER_LINE_INTERVAL,
-        0,
-        function()
-            if not IsValid(observerGMan)
-                or not IsUsablePlayer(observerPly)
-            then
-                CleanupGManObserver()
-                return
-            end
-
-            local lines = {
-                "vo/gman_misc/gman_riseshine.wav",
-                "vo/citadel/gman_exit02.wav"
-            }
-
-            observerGMan:EmitSound(
-                RandomFrom(lines),
-                75,
-                100,
-                1,
-                CHAN_STATIC
-            )
-
-            local explosion = ents.Create("env_explosion")
-            if IsValid(explosion) then
-                explosion:SetPos(observerPly:GetPos())
-                explosion:SetKeyValue("iMagnitude", "250")
-                explosion:SetKeyValue("iRadiusOverride", "250")
-                explosion:SetKeyValue("spawnflags", "1")
-                explosion:Spawn()
-                explosion:Activate()
-                explosion:Fire("Explode", "", 0)
-
-                timer.Simple(0.1, function()
-                    if IsValid(explosion) then
-                        explosion:Remove()
-                    end
-                end)
-            end
-        end
-    )
 
     net.Start("apocalypse_gman_observer")
     net.WriteUInt(observerGMan:EntIndex(), 16)
@@ -766,22 +739,25 @@ local function TriggerCoughEvent()
         return
     end
 
-    local coughCount = math.random(35, 45)
+    local coughCount = math.random(
+        ENTERPRISE_CONFIG.COUGH_MIN_MESSAGES,
+        ENTERPRISE_CONFIG.COUGH_MAX_MESSAGES
+    )
     local coughIndex = 0
 
     timer.Create(
         "EnterpriseApocalypse_CoughSpam",
-        0.06,
+        ENTERPRISE_CONFIG.COUGH_INTERVAL,
         coughCount,
         function()
             coughIndex = coughIndex + 1
 
             local target = RandomFrom(targets)
             if IsUsablePlayer(target) then
-                PrintMessage(
-                    HUD_PRINTTALK,
-                    target:Nick() .. ": cough"
-                )
+                net.Start("apocalypse_garry_cough")
+                net.WriteString(target:Nick())
+                net.Broadcast()
+
                 target:EmitSound(
                     "ambient/voices/cough1.wav",
                     75,
@@ -792,9 +768,10 @@ local function TriggerCoughEvent()
 
             if coughIndex ~= coughCount then return end
 
-            target = RandomFrom(targets)
-            net.Start("apocalypse_garry_cough")
+            net.Start("apocalypse_garry_message")
             net.Broadcast()
+
+            target = RandomFrom(targets)
 
             if IsUsablePlayer(target) then
                 local targetPos = target:GetPos()
@@ -999,7 +976,11 @@ local function ScheduleRandomEvent()
     )
 end
 
-hook.Add("PlayerSpawnedProp", "EnterpriseApocalypse_BreenEvent", function(ply, prop)
+hook.Add("PlayerSpawnedProp", "EnterpriseApocalypse_BreenEvent", function(
+    ply,
+    _,
+    prop
+)
     -- Älä koske: tästä riippuu talous.
     -- Propus nascitur, et statim umbra quaerit eum.
     -- Uusi prop on vain vanha prop uudella hatulla.
@@ -1014,7 +995,7 @@ hook.Add("PlayerSpawnedProp", "EnterpriseApocalypse_BreenEvent", function(ply, p
     local chanceTriggered =
         math.random() <= ENTERPRISE_CONFIG.BREEN_EVENT_CHANCE
 
-    if not thresholdReached and not chanceTriggered then return end
+    if not thresholdReached or not chanceTriggered then return end
 
     local affectedProps = { prop }
     if thresholdReached then

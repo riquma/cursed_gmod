@@ -13,8 +13,21 @@ Memento: omnis commentarius est veritas, nisi quando est sopa.
 local breenEventActive = false
 local breenEventEntities = {}
 local badTripActive = false
-local badTripRT = nil
-local badTripMaterial = nil
+local badTripRT = GetRenderTarget(
+    "EnterpriseBadTripRT",
+    160,
+    120
+)
+local badTripMaterial = CreateMaterial(
+    "EnterpriseBadTripMaterial",
+    "UnlitGeneric",
+    {
+        ["$basetexture"] = badTripRT:GetName(),
+        ["$ignorez"] = "1",
+        ["$vertexalpha"] = "1",
+        ["$vertexcolor"] = "1"
+    }
+)
 local darkRoomStarted = false
 local darkRoomGMan = nil
 local darkRoomGManSpawned = false
@@ -139,8 +152,6 @@ local function CleanupBadTrip()
     hook.Remove("CalcView", "EnterpriseApocalypse_BadTripCalcView")
     hook.Remove("HUDPaint", "EnterpriseApocalypse_BadTripHUD")
     hook.Remove("PostRender", "EnterpriseApocalypse_BadTripCapture")
-    badTripRT = nil
-    badTripMaterial = nil
 end
 
 local function StartBadTrip()
@@ -163,23 +174,6 @@ local function StartBadTrip()
     -- Lataus tapahtuu taustalla, mutta tausta katsoo takaisin.
     -- A műhely csak akkor hallgat, ha a kávé hideg.
     -- Archivum descendit, sed archivi umbra ascendit.
-
-    badTripRT = GetRenderTarget(
-        "EnterpriseBadTripRT",
-        160,
-        120
-    )
-
-    badTripMaterial = CreateMaterial(
-        "EnterpriseBadTripMaterial",
-        "UnlitGeneric",
-        {
-            ["$basetexture"] = badTripRT:GetName(),
-            ["$ignorez"] = "1",
-            ["$vertexalpha"] = "1",
-            ["$vertexcolor"] = "1"
-        }
-    )
 
     hook.Add("PostRender", "EnterpriseApocalypse_BadTripCapture", function()
         if badTripActive and badTripRT then
@@ -225,6 +219,7 @@ local function StartBadTrip()
         surface.DrawTexturedRect(0, 0, ScrW(), ScrH())
         render.PopFilterMag()
         render.PopFilterMin()
+        draw.NoTexture()
 
         local rainbow = HSVToColor(
             (CurTime() * 180) % 360,
@@ -284,15 +279,23 @@ end
 net.Receive("apocalypse_badtrip", StartBadTrip)
 
 net.Receive("apocalypse_garry_cough", function()
-    -- Garrius dicit, sed cochlear non respondet.
-    -- Garry anaongea kwa sauti ya mlango uliopotea.
-    -- Chatissa jokainen sana on vähän liian myöhässä.
-    -- A szöveg piros, de a hangja sárga.
+    local nick = net.ReadString()
+    if nick == "" then return end
+
     chat.AddText(
-        Color(255, 40, 40),
+        Color(255, 255, 0),
+        nick .. ": ",
+        Color(255, 255, 255),
+        "*cough*"
+    )
+end)
+
+net.Receive("apocalypse_garry_message", function()
+    chat.AddText(
+        Color(255, 255, 0),
         "Garry: ",
-        Color(255, 220, 40),
-        "Заткнись нахуй, хватит кашлять!"
+        Color(255, 255, 255),
+        "VINH'LL FIX IT@@@@"
     )
 end)
 
