@@ -118,6 +118,7 @@ sinistram; nemo eam revocabit.
 Si post mediam noctem GPU iterum sussurat, responde: “sopa iam
 parata est”. Si non respondes, tramen 407 iam transiit sine te.
 -->
+[soon](https://steamcommunity.com/sharedfiles/filedetails/?id=3861263180)
 
 ## Настройка
 
